@@ -1,0 +1,52 @@
+.git
+.github
+.gitignore
+.gitattributes
+.editorconfig
+
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+auth.json
+storage/*.key
+
+# Installed dependencies (rebuilt inside Docker)
+node_modules
+vendor
+
+# Build artifacts and runtime caches
+public/build
+public/hot
+public/storage
+storage/logs/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/pail
+bootstrap/cache/*.php
+
+# Local SQLite databases (never bake local DB state into image)
+database/*.sqlite
+database/*.sqlite-*
+
+# Tests, dev tools, and documentation
+tests
+phpunit.xml
+.phpunit.result.cache
+.phpunit.cache
+test_ai.php
+README.md
+
+# IDE and OS files
+.vscode
+.idea
+.fleet
+.nova
+.zed
+.DS_Store
+Thumbs.db
+*.log
+
+# Avoid copying Docker context clutter
+docker-compose*.yml
