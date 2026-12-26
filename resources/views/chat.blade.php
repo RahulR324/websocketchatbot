@@ -474,6 +474,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let quizData = [];
     let currentQuestion = 0;
     let score = 0;
+    let awaitingResponse = false;
 
     function escapeHtml(text) {
         if (!text) return '';
@@ -524,7 +525,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.Echo.channel('chat-channel')
             .listen('.StreamChunk', (e) => {
-                if (e && e.finished && e.chunk) {
+                if (e && e.finished && e.chunk && awaitingResponse) {
+                    awaitingResponse = false;
                     renderBotAnswer(e.chunk);
                 }
             });
@@ -567,6 +569,7 @@ document.addEventListener('DOMContentLoaded', () => {
         messageInput.value = '';
         messageInput.disabled = true;
         if (sendButton) sendButton.disabled = true;
+        awaitingResponse = true;
 
         document.getElementById('typingRow')?.remove();
         const typingRow = document.createElement('div');
@@ -611,6 +614,7 @@ document.addEventListener('DOMContentLoaded', () => {
             messageInput.focus();
 
             if (data.error) {
+                awaitingResponse = false;
                 document.getElementById('typingRow')?.remove();
                 const errorRow = document.createElement('div');
                 errorRow.className = 'message-row bot-row';
@@ -625,6 +629,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (data.type === 'quiz') {
+                awaitingResponse = false;
                 quizData = Array.isArray(data.quiz) ? data.quiz : [];
                 currentQuestion = 0;
                 score = 0;
@@ -635,13 +640,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (data.answer) {
-                renderBotAnswer(data.answer);
+                if (awaitingResponse) {
+                    awaitingResponse = false;
+                    renderBotAnswer(data.answer);
+                }
                 return;
             }
 
             console.log('Streaming Started');
         })
         .catch((error) => {
+            awaitingResponse = false;
             messageInput.disabled = false;
             if (sendButton) sendButton.disabled = false;
             messageInput.focus();

@@ -47,8 +47,9 @@ function createEcho(config) {
     });
 }
 
-// Initial Echo instance with env/fallback settings
-window.Echo = createEcho(null);
+// Only create an initial Echo instance if a build-time key is present.
+// Otherwise wait for runtime /reverb/config to avoid a doomed /app/?... connection.
+window.Echo = import.meta.env.VITE_REVERB_APP_KEY ? createEcho(null) : null;
 
 // When DOM loads, fetch runtime configuration and notify listeners
 window.addEventListener('DOMContentLoaded', async () => {
