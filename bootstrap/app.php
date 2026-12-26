@@ -11,6 +11,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Trust reverse proxy headers (e.g. Render TLS termination) so Laravel
+        // detects HTTPS requests and generates https:// asset URLs.
+        $middleware->trustProxies(at: '*');
+
         // Append the session-token middleware to the default web group so
         // that the Reverb channel guard in routes/channels.php has something
         // to verify even when no login flow exists yet.
